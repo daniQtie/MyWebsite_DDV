@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Projects — Daniel De Vera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090b;--surface:#1e1e24;--surface2:#25252d;
+  --border:rgba(255,255,255,0.07);--border-accent:rgba(255,255,255,0.15);
+  --text:#f4f4f5;--muted:#71717a;
+  --accent:#a78bfa;--accent2:#60a5fa;--accent-glow:rgba(167,139,250,0.15);
+  --mono:'DM Mono',monospace;--display:'Syne',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--display);line-height:1.6;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.5}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1.25rem 2.5rem;background:rgba(9,9,11,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-logo{font-size:1.1rem;font-weight:800;letter-spacing:-.02em;color:var(--text);text-decoration:none}
+.nav-logo span{color:var(--accent)}
+.nav-back{font-family:var(--mono);font-size:.78rem;color:var(--muted);text-decoration:none;letter-spacing:.05em;transition:color .2s;display:flex;align-items:center;gap:.5rem}
+.nav-back:hover{color:var(--accent)}
+.nav-back::before{content:'←'}
+
+/* HERO */
+.page-hero{
+  padding:10rem 2.5rem 5rem;
+  max-width:1100px;margin:0 auto;
+}
+.page-tag{font-family:var(--mono);font-size:.72rem;color:var(--accent);letter-spacing:.12em;margin-bottom:.75rem;display:block;opacity:0;animation:fadeUp .5s .1s ease forwards}
+.page-title{font-size:clamp(2.5rem,6vw,5rem);font-weight:800;letter-spacing:-.04em;line-height:1;margin-bottom:1rem;opacity:0;animation:fadeUp .6s .2s ease forwards}
+.page-title span{color:var(--accent)}
+.page-desc{font-family:var(--mono);font-size:.9rem;color:var(--muted);max-width:480px;line-height:1.8;opacity:0;animation:fadeUp .6s .32s ease forwards}
+
+/* FILTER */
+.filter-bar{
+  padding:0 2.5rem 3rem;max-width:1100px;margin:0 auto;
+  display:flex;flex-wrap:wrap;gap:.6rem;
+  opacity:0;animation:fadeUp .6s .42s ease forwards;
+}
+.filter-btn{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;
+  padding:.4rem 1rem;border-radius:6px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;
+  transition:all .2s;
+}
+.filter-btn:hover{border-color:var(--border-accent);color:var(--text)}
+.filter-btn.active{background:rgba(167,139,250,.15);border-color:var(--accent);color:var(--accent)}
+
+/* GRID */
+.projects-section{padding:0 2.5rem 8rem;max-width:1100px;margin:0 auto}
+.projects-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(330px,1fr));
+  gap:1.5rem;
+}
+
+/* PROJECT CARD */
+.project-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;
+  transition:transform .28s,border-color .28s;
+  opacity:0;transform:translateY(20px);
+  animation:fadeUp .5s ease forwards;
+  display:flex;flex-direction:column;
+}
+.project-card:hover{transform:translateY(-5px);border-color:var(--border-accent)}
+
+/* PREVIEW AREA */
+.card-preview{
+  position:relative;height:190px;overflow:hidden;
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+}
+.card-preview iframe{
+  width:160%;height:160%;
+  transform:scale(0.625);transform-origin:top left;
+  border:none;pointer-events:none;
+  position:absolute;top:0;left:0;
+}
+.preview-placeholder{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.75rem;width:100%;height:100%;
+}
+.preview-icon{
+  width:56px;height:56px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;
+}
+.preview-label{font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.06em}
+
+/* overlay gradient on preview */
+.card-preview::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:40px;
+  background:linear-gradient(transparent,var(--surface));
+  pointer-events:none;
+}
+
+/* live badge */
+.live-badge{
+  position:absolute;top:.75rem;right:.75rem;z-index:2;
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;
+  padding:.25rem .6rem;border-radius:20px;
+  background:rgba(52,211,153,.15);color:#34d399;
+  border:1px solid rgba(52,211,153,.3);
+}
+.wip-badge{
+  position:absolute;top:.75rem;right:.75rem;z-index:2;
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;
+  padding:.25rem .6rem;border-radius:20px;
+  background:rgba(251,191,36,.12);color:#fbbf24;
+  border:1px solid rgba(251,191,36,.3);
+}
+
+/* CARD BODY */
+.card-body{padding:1.5rem;flex:1;display:flex;flex-direction:column}
+.card-num{font-family:var(--mono);font-size:.68rem;color:var(--muted);letter-spacing:.1em;margin-bottom:.6rem}
+.card-title{font-size:1.1rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.6rem}
+.card-desc{font-family:var(--mono);font-size:.8rem;color:var(--muted);line-height:1.75;margin-bottom:1.25rem;flex:1}
+.card-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.25rem}
+.tag{font-family:var(--mono);font-size:.65rem;padding:.22rem .6rem;background:rgba(167,139,250,.1);color:var(--accent);border-radius:3px;letter-spacing:.04em}
+.card-actions{display:flex;gap:.75rem;align-items:center}
+.btn-view{
+  font-family:var(--mono);font-size:.75rem;color:var(--accent2);
+  text-decoration:none;letter-spacing:.04em;transition:color .2s;
+  display:flex;align-items:center;gap:.35rem;
+}
+.btn-view:hover{color:var(--text)}
+.btn-view-ghost{
+  font-family:var(--mono);font-size:.72rem;color:var(--muted);
+  letter-spacing:.04em;padding:.3rem .7rem;
+  border:1px solid var(--border);border-radius:5px;
+  text-decoration:none;transition:all .2s;
+}
+.btn-view-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* CTA section */
+.cta-section{
+  text-align:center;padding:5rem 2.5rem 8rem;
+  max-width:1100px;margin:0 auto;
+}
+.cta-title{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:800;letter-spacing:-.03em;margin-bottom:1rem;line-height:1.1}
+.cta-sub{font-family:var(--mono);font-size:.85rem;color:var(--muted);margin-bottom:2rem;line-height:1.8}
+.btn-primary{display:inline-block;padding:.85rem 2rem;background:var(--accent);color:#09090b;border-radius:6px;text-decoration:none;font-weight:800;font-size:.9rem;letter-spacing:.02em;transition:transform .2s,box-shadow .2s}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(167,139,250,.35)}
+
+.divider{width:100%;height:1px;background:var(--border);max-width:1100px;margin:0 auto}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+.reveal.visible{opacity:1;transform:none}
+
+@media(max-width:700px){
+  nav{padding:1rem 1.25rem}
+  .page-hero{padding:8rem 1.25rem 3rem}
+  .filter-bar,.projects-section,.cta-section{padding-left:1.25rem;padding-right:1.25rem}
+  .projects-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">DDV<span>.</span></a>
+  <a class="nav-back" href="index.html">Back to Portfolio</a>
+</nav>
+
+<!-- HERO -->
+<div class="page-hero">
+  <span class="page-tag">// all projects</span>
+  <h1 class="page-title">Things I've<br><span>built.</span></h1>
+  <p class="page-desc">A collection of my work — from live hotel websites to full booking systems and UI designs. More added regularly.</p>
+</div>
+
+<!-- FILTER -->
+<div class="filter-bar" id="filter-bar">
+  <button class="filter-btn active" data-filter="all">All</button>
+  <button class="filter-btn" data-filter="website">Website</button>
+  <button class="filter-btn" data-filter="webapp">Web App</button>
+  <button class="filter-btn" data-filter="design">UI Design</button>
+</div>
+
+<!-- PROJECTS GRID -->
+<section class="projects-section">
+  <div class="projects-grid" id="projects-grid">
+
+    <!-- PROJECT 001 — LIVE -->
+    <div class="project-card reveal" data-category="website" style="animation-delay:.05s">
+      <div class="card-preview">
+        <span class="live-badge">● Live</span>
+        <iframe src="https://danivalerahotel.kesug.com/" loading="lazy" scrolling="no" title="Dani Valera Hotel"></iframe>
+      </div>
+      <div class="card-body">
+        <p class="card-num">001</p>
+        <h3 class="card-title">Dani Valera Hotel — Website</h3>
+        <p class="card-desc">A clean hotel website with Google Form registration and email inquiry. Focused on showcasing rooms, amenities, and contact. No back-end required.</p>
+        <div class="card-tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">Google Forms</span><span class="tag">Emailjs</span></div>
+        <div class="card-actions">
+          <a class="btn-view" href="https://danivalerahotel.kesug.com/" target="_blank">→ View Live Site</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT 002 — LIVE -->
+    <div class="project-card reveal" data-category="webapp" style="animation-delay:.1s">
+      <div class="card-preview">
+        <span class="live-badge">● Live</span>
+        <iframe src="https://daniluxuryheaven.kesug.com/?i=1" loading="lazy" scrolling="no" title="Dani Luxury Heaven"></iframe>
+      </div>
+      <div class="card-body">
+        <p class="card-num">002</p>
+        <h3 class="card-title">Dani Luxury Heaven — Booking App</h3>
+        <p class="card-desc">Full-featured hotel booking web app — live booking system, calendar availability, back-end integration, and a complete admin dashboard.</p>
+        <div class="card-tags"><span class="tag">PHP</span><span class="tag">MySQL</span><span class="tag">JavaScript</span><span class="tag">Full Stack</span><span class="tag">Admin</span></div>
+        <div class="card-actions">
+          <a class="btn-view" href="https://daniluxuryheaven.kesug.com/?i=1" target="_blank">→ View Live App</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT 003 — DESIGN / COMING SOON -->
+    <div class="project-card reveal" data-category="design" style="animation-delay:.15s">
+      <div class="card-preview">
+        <span class="wip-badge">Coming Soon</span>
+        <div class="preview-placeholder">
+          <div class="preview-icon" style="background:rgba(167,139,250,.12)">🏨</div>
+          <span class="preview-label">Resort Landing Page</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-num">003</p>
+        <h3 class="card-title">Resort Landing Page</h3>
+        <p class="card-desc">A visually-driven resort landing page design with hero animations, room showcase, and seamless booking CTA. Available as screenshots on request.</p>
+        <div class="card-tags"><span class="tag">UI/UX</span><span class="tag">Design</span><span class="tag">HTML</span><span class="tag">Tailwind</span></div>
+        <div class="card-actions">
+          <a class="btn-view-ghost" href="send-inquiry.html">Request Preview</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT 004 — DESIGN -->
+    <div class="project-card reveal" data-category="design" style="animation-delay:.2s">
+      <div class="card-preview">
+        <span class="wip-badge">Coming Soon</span>
+        <div class="preview-placeholder">
+          <div class="preview-icon" style="background:rgba(96,165,250,.1)">📅</div>
+          <span class="preview-label">Booking System UI</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-num">004</p>
+        <h3 class="card-title">Booking System — UI Kit</h3>
+        <p class="card-desc">A reusable UI kit for hotel and resort booking flows — date picker, room selector, guest form, and confirmation screens. Built for fast deployment.</p>
+        <div class="card-tags"><span class="tag">UI/UX</span><span class="tag">React</span><span class="tag">Tailwind</span><span class="tag">Design System</span></div>
+        <div class="card-actions">
+          <a class="btn-view-ghost" href="send-inquiry.html">Request Preview</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT 005 — WEBAPP -->
+    <div class="project-card reveal" data-category="webapp" style="animation-delay:.25s">
+      <div class="card-preview">
+        <span class="wip-badge">In Progress</span>
+        <div class="preview-placeholder">
+          <div class="preview-icon" style="background:rgba(52,211,153,.1)">🛎️</div>
+          <span class="preview-label">Hotel Admin Dashboard</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-num">005</p>
+        <h3 class="card-title">Hotel Admin Dashboard</h3>
+        <p class="card-desc">A powerful admin panel for managing room availability, guest bookings, and payments. Features real-time calendar and revenue tracking.</p>
+        <div class="card-tags"><span class="tag">Laravel</span><span class="tag">MySQL</span><span class="tag">PHP</span><span class="tag">JavaScript</span></div>
+        <div class="card-actions">
+          <a class="btn-view-ghost" href="send-inquiry.html">Request Demo</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT 006 — WEBSITE -->
+    <div class="project-card reveal" data-category="website" style="animation-delay:.3s">
+      <div class="card-preview">
+        <span class="wip-badge">Coming Soon</span>
+        <div class="preview-placeholder">
+          <div class="preview-icon" style="background:rgba(249,168,212,.1)">🌊</div>
+          <span class="preview-label">Beach Resort Website</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-num">006</p>
+        <h3 class="card-title">Beach Resort Website</h3>
+        <p class="card-desc">A stunning beach resort website with immersive visuals, activity showcase, and an integrated inquiry form. Clean and mobile-first.</p>
+        <div class="card-tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">Mobile-first</span></div>
+        <div class="card-actions">
+          <a class="btn-view-ghost" href="send-inquiry.html">Request Preview</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CTA -->
+<div class="cta-section reveal">
+  <h2 class="cta-title">Have a project in mind?</h2>
+  <p class="cta-sub">I'm open to hotel websites, booking systems, landing pages, and more.<br>Let's build something great together.</p>
+  <a class="btn-primary" href="send-inquiry.html">Send an Inquiry →</a>
+</div>
+
+<script>
+// ── REVEAL ──
+const revObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      revObs.unobserve(e.target);
+    }
+  });
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>revObs.observe(el));
+
+// ── FILTER ──
+const filterBtns = document.querySelectorAll('.filter-btn');
+const cards = document.querySelectorAll('.project-card');
+
+filterBtns.forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    filterBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+    cards.forEach((card,i)=>{
+      const match = filter==='all' || card.dataset.category===filter;
+      card.style.display = match ? 'flex' : 'none';
+    });
+  });
+});
+</script>
+</body>
+</html>

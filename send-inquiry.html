@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Send Inquiry — Daniel De Vera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090b;--surface:#1e1e24;--surface2:#25252d;
+  --border:rgba(255,255,255,0.07);--border-accent:rgba(255,255,255,0.18);
+  --text:#f4f4f5;--muted:#71717a;
+  --accent:#a78bfa;--accent2:#60a5fa;--accent-glow:rgba(167,139,250,0.15);
+  --success:#34d399;--error:#f87171;
+  --mono:'DM Mono',monospace;--display:'Syne',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--display);line-height:1.6;
+  min-height:100vh;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;opacity:.5;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.25rem 2.5rem;
+  background:rgba(9,9,11,.85);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{font-size:1.1rem;font-weight:800;letter-spacing:-.02em;color:var(--text);text-decoration:none}
+.nav-logo span{color:var(--accent)}
+.nav-back{font-family:var(--mono);font-size:.78rem;color:var(--muted);text-decoration:none;letter-spacing:.05em;transition:color .2s;display:flex;align-items:center;gap:.5rem}
+.nav-back:hover{color:var(--accent)}
+.nav-back::before{content:'←'}
+
+/* PAGE */
+.page-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:8rem 1.5rem 4rem;
+}
+
+.inquiry-card{
+  width:100%;max-width:620px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:3rem;
+  position:relative;
+  overflow:hidden;
+}
+.inquiry-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+}
+
+.card-tag{font-family:var(--mono);font-size:.7rem;color:var(--accent);letter-spacing:.12em;margin-bottom:.75rem;display:block}
+.card-title{font-size:2rem;font-weight:800;letter-spacing:-.03em;margin-bottom:.5rem;line-height:1.1}
+.card-sub{font-family:var(--mono);font-size:.82rem;color:var(--muted);margin-bottom:2.5rem;line-height:1.7}
+
+/* FORM */
+.form-group{margin-bottom:1.5rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+label{
+  display:block;font-family:var(--mono);font-size:.72rem;
+  color:var(--muted);letter-spacing:.08em;margin-bottom:.5rem;
+}
+input,textarea,select{
+  width:100%;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:.75rem 1rem;
+  color:var(--text);
+  font-family:var(--mono);font-size:.85rem;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  appearance:none;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(167,139,250,.1);
+}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.6}
+textarea{resize:vertical;min-height:130px;line-height:1.7}
+select option{background:#1e1e24;color:var(--text)}
+
+/* Budget radios */
+.radio-group{display:flex;flex-wrap:wrap;gap:.6rem}
+.radio-option{
+  position:relative;
+}
+.radio-option input[type="radio"]{
+  position:absolute;opacity:0;width:0;height:0;
+}
+.radio-option label{
+  display:inline-block;
+  padding:.4rem .9rem;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:6px;
+  font-family:var(--mono);font-size:.72rem;
+  color:var(--muted);letter-spacing:.05em;
+  cursor:pointer;margin:0;
+  transition:all .2s;
+}
+.radio-option input[type="radio"]:checked + label{
+  background:rgba(167,139,250,.15);
+  border-color:var(--accent);
+  color:var(--accent);
+}
+.radio-option label:hover{border-color:var(--border-accent);color:var(--text)}
+
+/* Submit button */
+.btn-submit{
+  width:100%;padding:.9rem 1.75rem;
+  background:var(--accent);color:#09090b;
+  border:none;border-radius:8px;
+  font-family:var(--display);font-weight:800;font-size:.95rem;
+  letter-spacing:.02em;cursor:pointer;
+  transition:transform .2s,box-shadow .2s,opacity .2s;
+  margin-top:.5rem;
+  display:flex;align-items:center;justify-content:center;gap:.6rem;
+}
+.btn-submit:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 30px rgba(167,139,250,.35)}
+.btn-submit:active{transform:translateY(0)}
+.btn-submit:disabled{opacity:.6;cursor:not-allowed}
+
+/* Status messages */
+.status-msg{
+  display:none;margin-top:1.25rem;
+  padding:.85rem 1.1rem;
+  border-radius:8px;font-family:var(--mono);font-size:.8rem;
+  text-align:center;letter-spacing:.02em;
+}
+.status-msg.success{
+  display:block;
+  background:rgba(52,211,153,.1);
+  border:1px solid rgba(52,211,153,.3);
+  color:var(--success);
+}
+.status-msg.error{
+  display:block;
+  background:rgba(248,113,113,.1);
+  border:1px solid rgba(248,113,113,.3);
+  color:var(--error);
+}
+
+/* Divider */
+.form-divider{height:1px;background:var(--border);margin:2rem 0}
+
+/* Contact alternatives */
+.alt-contact{text-align:center}
+.alt-label{font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.08em;margin-bottom:1rem;display:block}
+.alt-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.75rem}
+.alt-link{
+  font-family:var(--mono);font-size:.72rem;color:var(--muted);
+  text-decoration:none;letter-spacing:.05em;
+  padding:.4rem .9rem;
+  border:1px solid var(--border);border-radius:6px;
+  transition:border-color .2s,color .2s;
+}
+.alt-link:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Spinner */
+.spinner{
+  width:16px;height:16px;
+  border:2px solid rgba(9,9,11,.3);
+  border-top-color:#09090b;
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+  display:none;
+}
+.btn-submit.loading .spinner{display:inline-block}
+.btn-submit.loading .btn-text{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.inquiry-card{opacity:0;animation:fadeUp .6s .15s ease forwards}
+
+@media(max-width:600px){
+  nav{padding:1rem 1.25rem}
+  .inquiry-card{padding:2rem 1.5rem}
+  .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">DDV<span>.</span></a>
+  <a class="nav-back" href="index.html">Back to Portfolio</a>
+</nav>
+
+<div class="page-wrap">
+  <div class="inquiry-card">
+    <span class="card-tag">// get in touch</span>
+    <h1 class="card-title">Send an Inquiry</h1>
+    <p class="card-sub">Tell me about your project and I'll get back to you within 24 hours. All fields marked * are required.</p>
+
+    <form id="inquiry-form" novalidate>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="from_name">Full Name *</label>
+          <input type="text" id="from_name" name="from_name" placeholder="Juan dela Cruz" required/>
+        </div>
+        <div class="form-group">
+          <label for="from_email">Email Address *</label>
+          <input type="email" id="from_email" name="from_email" placeholder="juan@email.com" required/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone / WhatsApp (optional)</label>
+        <input type="tel" id="phone" name="phone" placeholder="+63 9XX XXX XXXX"/>
+      </div>
+
+      <div class="form-group">
+        <label for="project_type">Project Type *</label>
+        <select id="project_type" name="project_type" required>
+          <option value="" disabled selected>Select a project type...</option>
+          <option value="Hotel / Resort Website">Hotel / Resort Website</option>
+          <option value="Booking System Web App">Booking System Web App</option>
+          <option value="Landing Page">Landing Page</option>
+          <option value="Business Website">Business Website</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Budget Range *</label>
+        <div class="radio-group">
+          
+          <div class="radio-option"><input type="radio" name="budget" id="b2" value="₱10,000 – ₱15,000"/><label for="b2">₱10k – ₱15k</label></div>
+          <div class="radio-option"><input type="radio" name="budget" id="b3" value="₱20,000 – ₱30,000"/><label for="b3">₱20k – ₱30k</label></div>
+          <div class="radio-option"><input type="radio" name="budget" id="b4" value="₱30,000+"/><label for="b4">₱30k+</label></div>
+          <div class="radio-option"><input type="radio" name="budget" id="b5" value="Let's discuss"/><label for="b5">Let's discuss</label></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="message">Project Details *</label>
+        <textarea id="message" name="message" placeholder="Tell me about your project — what you need, your goals, any references or inspiration, and your timeline..." required></textarea>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submit-btn">
+        <div class="spinner"></div>
+        <span class="btn-text">Send Inquiry →</span>
+      </button>
+
+      <div class="status-msg" id="status-msg"></div>
+    </form>
+
+    <div class="form-divider"></div>
+
+    <div class="alt-contact">
+      <span class="alt-label">OR REACH ME DIRECTLY</span>
+      <div class="alt-links">
+        <a class="alt-link" href="https://wa.me/639954453914" target="_blank">💬 WhatsApp</a>
+        <a class="alt-link" href="https://www.facebook.com/daniel.divera.39?mibextid=wwXIfr" target="_blank">Facebook</a>
+        <a class="alt-link" href="https://www.instagram.com/_.knchinnn" target="_blank">Instagram</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── EMAILJS INIT ──
+// Replace these with YOUR actual EmailJS credentials
+const EMAILJS_PUBLIC_KEY  = '2QXkxh4_dNyK3ziI6';   // from EmailJS dashboard → Account → General
+const EMAILJS_SERVICE_ID  = 'service_tab08ma';   // from EmailJS → Email Services
+const EMAILJS_TEMPLATE_ID = 'template_0okpl9v';  // from EmailJS → Email Templates
+
+emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+const form    = document.getElementById('inquiry-form');
+const btn     = document.getElementById('submit-btn');
+const statusEl= document.getElementById('status-msg');
+
+function setStatus(type, msg){
+  statusEl.className = 'status-msg ' + type;
+  statusEl.textContent = msg;
+  statusEl.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+form.addEventListener('submit', async function(e){
+  e.preventDefault();
+  statusEl.className = 'status-msg';
+
+  // Basic validation
+  const name   = form.from_name.value.trim();
+  const email  = form.from_email.value.trim();
+  const type   = form.project_type.value;
+  const budget = form.budget.value;
+  const msg    = form.message.value.trim();
+
+  if(!name || !email || !type || !budget || !msg){
+    setStatus('error', '⚠ Please fill in all required fields.');
+    return;
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    setStatus('error', '⚠ Please enter a valid email address.');
+    return;
+  }
+
+  // Loading state
+  btn.disabled = true;
+  btn.classList.add('loading');
+
+  const templateParams = {
+    from_name:    name,
+    from_email:   email,
+    phone:        form.phone.value.trim() || 'Not provided',
+    project_type: type,
+    budget:       budget,
+    message:      msg,
+    to_name:      'Daniel',
+  };
+
+  try {
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+    setStatus('success', '✓ Inquiry sent! I\'ll get back to you within 24 hours.');
+    form.reset();
+  } catch(err){
+    console.error('EmailJS error:', err);
+    setStatus('error', '✗ Something went wrong. Try messaging me directly on WhatsApp.');
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+  }
+});
+</script>
+</body>
+</html>
